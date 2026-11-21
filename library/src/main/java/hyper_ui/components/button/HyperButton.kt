@@ -38,13 +38,14 @@ data class HyperButtonColors(
     val disabledContentColor: Color
 )
 
-/** 受控动作按钮。loading 由调用方持有，加载期间阻止重复触发。 */
+/** 受控动作按钮。loading 由调用方持有，加载期间阻止重复触发；progress 非空时显示确定进度而不是无限转圈。 */
 @Composable
 fun HyperButton(
     onPressed: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    progress: Float? = null,
     type: String? = null,
     color: Color = Color.Unspecified,
     colorStyle: String? = null,
@@ -70,6 +71,7 @@ fun HyperButton(
     val container = if (isEnabled) resolvedColors.containerColor else resolvedColors.disabledContainerColor
     val foreground = if (isEnabled) resolvedColors.contentColor else resolvedColors.disabledContentColor
     var pressed by remember { mutableStateOf(false) }
+    val determinateProgress = progress?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
     val progress by animateFloatAsState(if (pressed && isEnabled && !loading) 1f else 0f,
         tween(if (pressed) HyperMotionSpec.PressInDuration else HyperMotionSpec.PressOutDuration,
             easing = HyperMotionSpec.OverlayCurve), label = "HyperButtonGlassPress")
@@ -90,7 +92,15 @@ fun HyperButton(
                 defaultContainer = colors == null,
                 hasTone = color != Color.Unspecified || colorStyle != null,
                 progress = { progress })
-            .semantics { if (loading) stateDescription = "正在处理" }
+            .semantics {
+                if (loading) {
+                    stateDescription = if (determinateProgress != null) {
+                        "已下载 ${(determinateProgress * 100).toInt()}%"
+                    } else {
+                        "正在处理"
+                    }
+                }
+            }
             .then(if (isIconType) Modifier else Modifier.padding(contentPadding).padding(1.dp)),
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = verticalAlignment
@@ -101,6 +111,7 @@ fun HyperButton(
             LocalHyperIconSize provides HyperButtonDefaults.iconSize(isIconType)
         ) {
             if (loading) HyperProgress(
+                value = determinateProgress,
                 type = "circular",
                 showLabel = false,
                 modifier = Modifier.size(if (isIconType)
