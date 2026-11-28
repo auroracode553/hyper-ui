@@ -36,7 +36,7 @@ fun componentDemos(): List<ComponentDemo> = buildList<ComponentDemo> {
     addAll(basicComponentDemos()) // Button 使用完整文字行框与共用玻璃样式，示例覆盖中英文、图文及加载态中心线。
     addAll(formComponentDemos()) // TextField 单行与多行共用 16dp 圆角；Checkbox/Radio/DatePicker 复用分层玻璃与原有状态；Switch 为 52×32dp/28dp、内侧 2dp，核对弹性、速度形变、拖动与 Ambient；Slider 保留 20dp。
     addAll(containerComponentDemos()) // HyperSafeArea 直接在整屏手机边缘演示；HyperColorPicker 展示连续调色板，HyperBackground 提供静态渐变。
-    addAll(navigationComponentDemos()) // filter-bar 精确对应 FilterBarDemo；Tabs 使用玻璃轨道与位置弹簧，Drawer 保留贴边全高；TabBar 支持 2–5 项、左右 12dp 留白，点击时整栏保持原比例，展示固定玻璃、镜片受限轻放大与短回弹、拖动回正与松手提交；非悬浮动作栏按图文与 HyperSafeArea 测量，56dp 为含安全区的整体最小高度。
+    addAll(navigationComponentDemos()) // 悬浮 TabBar 保留玻璃镜片；传统导航独立展示64dp整体布局、纯颜色滑动、动作模式及禁用项。
     addAll(listComponentDemos()) // HyperGroupedList 与设置菜单共用标题样式；HyperSpacing 由页面消费一次；页面列表无卡片。
     addAll(feedbackComponentDemos()) // Dialog 与 UpdateDialog 展示高遮蔽玻璃面板和全屏遮罩。其他反馈组件按角色绘制玻璃并保留状态过渡。
     addAll(toolsComponentDemos()) // Android 更新工具只在 Preview 模拟流程，不引入平台网络或下载。

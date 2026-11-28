@@ -205,8 +205,35 @@ fun TrailingActionTabBarDemo() {
 
 @Composable
 fun DockedTabBarDemo() {
-    // 图文与 HyperSafeArea 共同决定整栏高度，不在安全区上方另撑 56dp；示例不补占位。
-    TabBarDemo(single = false, floating = false, actions = true)
+    var selected by remember { mutableStateOf(0) }
+    var actionMode by remember { mutableStateOf(false) }
+    var disableRecent by remember { mutableStateOf(false) }
+    var actionCount by remember { mutableStateOf(0) }
+    val items = listOf(
+        DemoNavItem("home", "首页", Lucide.House),
+        DemoNavItem("recent", "最近", Lucide.Info),
+        DemoNavItem("list", "列表", Lucide.List),
+        DemoNavItem("discover", "发现", Lucide.Compass),
+        DemoNavItem("settings", "设置", Lucide.Settings),
+    )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.align(Alignment.TopCenter), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HyperSwitch(value = actionMode, onChanged = { actionMode = it }, label = "动作模式")
+            HyperSwitch(value = disableRecent, onChanged = { disableRecent = it }, label = "禁用最近")
+        }
+        HyperText(if (actionMode) "动作次数：$actionCount" else "当前页面：${items[selected].label}",
+            modifier = Modifier.align(Alignment.Center))
+        HyperTabBar(items = items, floating = false, selectedIndex = if (actionMode) null else selected,
+            onChanged = { selected = it; if (actionMode) actionCount++ },
+            itemLabel = { it.label }, itemEnabled = { !disableRecent || it.id != "recent" },
+            modifier = Modifier.align(Alignment.BottomCenter)) { item ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                HyperIcon(item.icon, null)
+                HyperText(item.label)
+            }
+        }
+    }
 }
 
 @Composable
@@ -239,10 +266,10 @@ fun ScaffoldDemo() {
 }
 
 @Composable
-private fun TabBarDemo(single: Boolean, floating: Boolean = true, actions: Boolean = false) {
+private fun TabBarDemo(single: Boolean) {
     // 导航项与栏外消息入口分别组合；不把外置动作计入导航项的最多五项限制。
     var selectedId by remember { mutableStateOf("home") }
-    var count by remember { mutableStateOf(if (actions) 0 else 3) }
+    var count by remember { mutableStateOf(3) }
     val items = listOf(
         DemoNavItem("home", "首页", Lucide.House),
         DemoNavItem("recent", "最近", Lucide.Info),
@@ -256,12 +283,10 @@ private fun TabBarDemo(single: Boolean, floating: Boolean = true, actions: Boole
         HyperTabBar(
             modifier = barModifier,
             items = if (single) listOf(message) else items,
-            onChanged = { if (!single) selectedId = items[it].id; if (single || actions) count++ },
+            onChanged = { if (!single) selectedId = items[it].id else count++ },
             type = if (single) "single" else "multiple",
-            selectedIndex = if (actions) null else if (single) 0 else items.indexOfFirst { it.id == selectedId },
-            floating = floating,
+            selectedIndex = if (single) 0 else items.indexOfFirst { it.id == selectedId },
             margin = PaddingValues(0.dp),
-            itemEnabled = { !actions || it.id != "recent" },
             itemLabel = { it.label },
             badgeCount = count
         ) { item ->
@@ -273,9 +298,8 @@ private fun TabBarDemo(single: Boolean, floating: Boolean = true, actions: Boole
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (single) HyperButton({ count = if (count == 0) 3 else 0 }, modifier = Modifier.align(Alignment.TopCenter)) { HyperText("切换角标") }
-        HyperText(if (actions) "最近动作：${items.first { it.id == selectedId }.label} · $count 次"
-            else "当前页面：${if (single) message.label else items.first { it.id == selectedId }.label}")
-        if (!single && floating && !actions) {
+        HyperText("当前页面：${if (single) message.label else items.first { it.id == selectedId }.label}")
+        if (!single) {
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(HyperTabBarDefaults.FloatingMargin),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 HyperTabBar(items = listOf(message), type = "single", selectedIndex = null,

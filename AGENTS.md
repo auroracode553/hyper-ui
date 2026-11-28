@@ -1,6 +1,6 @@
 ## 全面屏与悬浮栏约束
 
-- 全局主题不提供材质档位，普通组件保持实色；Button、TabBar、Slider、Switch、Dialog、Checkbox、Radio、DatePicker、Tabs、Drawer、Dropdown、Toast、Progress、LevelCapsule、UpdateDialog 在组件内部固定使用参考项目的玻璃绘制。不得因删除全局配置而删除组件玻璃效果；保留品牌色、字体与深浅色，尺寸和布局不因材质改变。
+- 全局主题不提供材质档位，普通组件保持实色；Button、悬浮 TabBar、Slider、Switch、Dialog、Checkbox、Radio、DatePicker、Tabs、Drawer、Dropdown、Toast、Progress、LevelCapsule、UpdateDialog 在组件内部固定使用参考项目的玻璃绘制；传统 TabBar 使用独立平直表面与纯图文变色交互。不得因删除全局配置而删除组件玻璃效果；保留品牌色、字体与深浅色，尺寸和布局不因材质改变。
 
 - Activity 使用 `enableHyperEdgeToEdge()`，根 `HyperThemeConfig.useSystemSafeArea = false`。根画布、滚动视口和 WebView 保持全屏，正文可滚入顶部状态栏与底部 TabBar 后方。
 - 禁止用固定高度、`Spacer`、根布局系统栏 padding、滚动容器外的栏高 padding、扣减屏幕高度或裁切，为状态栏、导航栏、悬浮 TabBar 建立永久占位；禁止把悬浮栏放进 `Column` 挤占正文。不得把 `HyperScaffold` 返回的上下净空直接用于滚动视口的 `Modifier.padding`。
@@ -102,7 +102,7 @@
 
 ## 组件规格与分类筛选
 
-- HyperTabBar 的 single 单独动作入口固定直径 48dp；multiple 按钮组（悬浮或贴底）默认内容高度 56dp，仅按钮组按标签字体扩展。两种形态并排时垂直居中，禁止为追求等高将 single 改为 56dp，也禁止在业务调用处覆写尺寸来实现 48dp；规格由库实现。
+- HyperTabBar 的 single 单独动作入口固定直径48dp；悬浮 multiple 默认内容高度56dp；传统 multiple 整体最小高度64dp，真实底部系统区计入整体内部，交互行最小44dp并随标签字体扩展。不得把传统模式接入悬浮玻璃、镜片、选中块或弹簧变形链路；点击、按住及左右滑动只允许图标与文字变色。悬浮两种形态并排时垂直居中，禁止为追求等高将 single 改为56dp，也禁止在业务调用处覆写尺寸来实现48dp；规格由库实现。
 - 每类组件只提供一套默认规格，禁止新增或恢复 small/default/large 等尺寸档位及兼容参数。文字、图标继续继承宿主样式，必要的业务布局与字体缩放独立保留。
 - HyperTabs 用于固定分段切换，使用 tabs / selectedIndex / onChanged；可左右滑动的分类筛选使用紧凑 HyperFilterBar，分类项保持浅底细线、淡主题色选中态，不添加阴影和厚重描边。禁止恢复整条 54dp 分类胶囊或旧分段组件名称，不保留废弃别名与兼容壳。
 

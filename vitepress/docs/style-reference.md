@@ -20,7 +20,7 @@ Field／Panel 在缺少有效采样或着色器不可用时先绘制不透明主
 
 模态宿主的窗口固定全面屏透明，与根主题的安全区开关独立；遮罩覆盖上下系统栏，禁止为弹窗根画布增加安全区 padding。居中面板在遮罩内部单独避让系统栏与 IME，系统栏图标跟随实际明暗主题。Activity 和 Dialog 共用窗口透明与系统对比度配置，保留 Compose 遮罩令牌和动画。
 
-Android Activity 统一使用 enableHyperEdgeToEdge()，根主题 useSystemSafeArea 默认为 false。HyperTheme.systemSafeAreaInsets 表示根系统安全区策略，默认返回零；Scaffold 不增加根系统安全区，悬浮 TabBar 保留既有策略。非悬浮 TabBar 在自身表面内部固定使用 HyperSafeArea(Bottom) 保护操作行，独立于根开关，底色延伸到底边且同侧嵌套只消费一次。Navbar 和自定义固定顶栏独立保护顶部交互区域一次；HyperNavBarPage 将测量净空放进滚动正文，页面背景和滚动视口保持全屏。首末净空必须位于滚动内容内部；禁止固定系统栏/悬浮栏占位、滚动视口外栏高 padding、扣减窗口高度或裁切。底部遮挡量按宿主实测整个栏及边距的高度提供，不以默认栏高或固定 dp 估算。键盘 Insets、业务组件高度和控件本身的间距继续保留。
+Android Activity 统一使用 enableHyperEdgeToEdge()，根主题 useSystemSafeArea 默认为 false。HyperTheme.systemSafeAreaInsets 表示根系统安全区策略，默认返回零；Scaffold 不增加根系统安全区，悬浮 TabBar 保留既有策略。传统 TabBar 以最小64dp整体高度安排真实可见底部导航栏／缺口区域，不使用 HyperSafeArea 的固定最小20dp回退；底色贯穿底边，交互行位于整体内部的系统区上方，根开关不改变该规则。Navbar 和自定义固定顶栏独立保护顶部交互区域一次；HyperNavBarPage 将测量净空放进滚动正文，页面背景和滚动视口保持全屏。首末净空必须位于滚动内容内部；禁止固定系统栏/悬浮栏占位、滚动视口外栏高 padding、扣减窗口高度或裁切。底部遮挡量按宿主实测整个栏及边距的高度提供，不以默认栏高或固定 dp 估算。键盘 Insets、业务组件高度和控件本身的间距继续保留。
 
 本文依据当前 library/src/main/java/hyper_ui/ 实现整理，基线日期为 2026-10-21，复用本页已有的样式对照作为持续维护入口。对应 Flutter 仓库为 D:/my_project/flutter_project/flutter-hyper-ui，维护时同时参考其 vitepress/guide/design-system.md；以各端实际源码核对功能，不能把另一端 API 直接当成本端已有实现。
 
@@ -56,7 +56,7 @@ Android 手机端目标为 320–430dp 竖屏；Desktop/Wasm 仅用于文档 Pre
 
 ## 主题、材质与交互令牌
 
-Button、TabBar、Slider、Switch、Dialog、Checkbox、Radio、DatePicker、Tabs、Drawer、Dropdown、Toast、Progress、LevelCapsule、UpdateDialog 的固定玻璃集中在 core/surface/HyperControlSurface.kt；HyperGlassStyle.kt 管理导航与按钮的内部绘制参数，HyperGlassSource.kt 只录制独立背景，HyperGlassOptics.kt 提供圆角距离场、圆弧折射与七波段色散，Android RuntimeShader 和 Preview Skia 使用同一源码。无需外部玻璃依赖，不恢复主题材质枚举。
+Button、悬浮 TabBar、Slider、Switch、Dialog、Checkbox、Radio、DatePicker、Tabs、Drawer、Dropdown、Toast、Progress、LevelCapsule、UpdateDialog 的固定玻璃集中在 core/surface/HyperControlSurface.kt；HyperGlassStyle.kt 管理导航与按钮的内部绘制参数，HyperGlassSource.kt 只录制独立背景，HyperGlassOptics.kt 提供圆角距离场、圆弧折射与七波段色散，Android RuntimeShader 和 Preview Skia 使用同一源码。无需外部玻璃依赖，不恢复主题材质枚举。
 
 固定玻璃按组件用途复用内部 HyperControlSurface，不提供全局材质档位。小型选择标记使用 2dp 模糊、3/4dp 折射；字段与 Tabs 轨道使用 8dp 模糊、8/12dp 折射且无外阴影；进度轨道使用 2dp 模糊、2/3dp 折射且无外阴影；浮层与比例胶囊使用 8dp 模糊、12/18dp 折射、8dp 阴影。日期与更新面板复用 Dialog 的浅/深色 16/8dp 模糊、24/48dp 折射与 16dp 阴影。抽屉只模糊背景，浅/深色 16/8dp；白色底面 alpha 0.85/0.28，不增加圆角、透镜边缘、描边或阴影。默认白色底面、清晰前景与语义状态边界独立绘制；显式颜色和边框保持调用方值。
 
@@ -64,7 +64,7 @@ Dialog 默认底色由白色以浅色 88%、深色 14% 混合到不透明的主�
 
 确定进度、LevelCapsule 和等宽 Tabs 的位置采用 stiffness=1000、dampingRatio=1、阈值 0.001 的临界阻尼弹簧，快速更新从当前值继续；显示值不反向写入业务状态。Toast 使用 125ms、0.97→1 缩放淡入，关闭时保留绘制直到退出完成，duration=0 不自动关闭。选择颜色与圆环粗细仍为 160ms；日期、抽屉与更新路由沿用既有时长及关闭语义。缺少独立背景源或平台着色器不支持时保留材质底面、轮廓与交互，不宣称已执行完整折射。
 
-TabBar 的连续拖动与点击／松手吸附、Slider 的点击／外部值定位使用 stiffness 1000、dampingRatio 1 的临界阻尼弹簧；按下立即显示高光，取消恢复受控值，TabBar 松手才提交。TabBar 点击及切换途中整栏保持原比例；选中镜片按压目标为横向 1.04、纵向 1.08，横纵弹簧 dampingRatio 0.85/0.9、stiffness 400，接近目标后短回弹。按总行程归一化的速度经 0.85/400 弹簧平滑，绝对值除以 10 并限制至 0–1；横向附加最多 3%、纵向压缩最多 1.5%，最终横纵缩放限制为 0.98–1.08/0.98–1.10，左右一致。拖动整栏最多偏移 ±4dp，释放用 1/300 弹簧回正；贴底栏不做整栏变换。动画不改变测量、命中范围和回调时机；镜片默认可见高 48dp，Slider 保持 20dp 滑块且不放大。Dialog 保留现有尺寸、250ms 过渡、遮罩与 IME 链路。
+悬浮 TabBar 的连续拖动与点击／松手吸附、Slider 的点击／外部值定位使用 stiffness 1000、dampingRatio 1 的临界阻尼弹簧；按下立即显示高光，取消恢复受控值，TabBar 松手才提交。TabBar 点击及切换途中整栏保持原比例；选中镜片按压目标为横向 1.04、纵向 1.08，横纵弹簧 dampingRatio 0.85/0.9、stiffness 400，接近目标后短回弹。按总行程归一化的速度经 0.85/400 弹簧平滑，绝对值除以 10 并限制至 0–1；横向附加最多 3%、纵向压缩最多 1.5%，最终横纵缩放限制为 0.98–1.08/0.98–1.10，左右一致。拖动整栏最多偏移 ±4dp，释放用 1/300 弹簧回正。传统 TabBar 使用独立颜色反馈，不进入本段玻璃、镜片或弹簧链路。动画不改变测量、命中范围和回调时机；镜片默认可见高 48dp，Slider 保持 20dp 滑块且不放大。Dialog 保留现有尺寸、250ms 过渡、遮罩与 IME 链路。
 
 HyperThemeConfig 默认跟随系统亮暗，只提供颜色、排版、形状与系统安全区策略。HyperColors 负责语义色；库内 HyperSurfaceTokens 提供固定实色表面、阴影、轨道、选中与遮罩色，不向调用方暴露材质配置。Color.Unspecified 表示采用默认值，与透明色不同。
 
@@ -137,7 +137,7 @@ HyperNavBar 与 HyperScrollGradient 只绘制主题画布色的滚动渐变，�
 | HyperSlider | 44dp 触摸、6dp 轨道、20dp 玻璃滑块，默认无描边 | 默认范围 0..100，showValue=true；按压高光，点击弹簧定位 |
 | HyperTabs | radius 18，padding 4、条目 32，总高 40 | 13sp，选中 600、未选中 500，图标 16dp；等宽玻璃底板按临界阻尼弹簧平移 |
 | HyperFilterBar | 最小高 32dp，项内边距 12×6dp，项间距 6dp | 浅底与 1dp 弱边线；选中 8% 主题色底、18% 主题色细线与主题色文字；无阴影，横向滚动，13sp 文字随字体缩放自然撑高 |
-| HyperTabBar | single 固定直径 48；multiple 默认高 56，非悬浮动作模式为含安全区的整栏最小高度；悬浮顶部间距 8、底部间距 20 | single / multiple 图标 22 / 23；连续跟手、临界阻尼弹簧吸附；只有多项按钮组按标签字体扩展高度 |
+| HyperTabBar | single 固定直径48；悬浮 multiple 内容高56，顶部间距8、底部间距20；传统 multiple 整体最小64，含真实底部系统区 | 悬浮 single / multiple 图标22 / 23，保留镜片弹簧；传统图标22、标签12sp/1.1/Medium，仅图文变色，交互行最小44并随字体扩展 |
 | HyperNavBar | 高 44，水平 padding 16，标题 16/600 | 透明操作层，标题字距 -0.2sp、副标题 11sp、安全区另计 |
 | HyperListTile | 最小 46，独立 plain/glass 水平留白 14、复用父表面时 0，垂直 8；外层 glass 仅垂直留白 3 | auto/plain/glass，标题 14/600、说明 12、meta 11，图标块 34 |
 | HyperMenuGroup | radius 18，padding 4，分隔缩进 14 | items 入口自动分隔；自由内容入口显式组合分隔 |
@@ -226,7 +226,7 @@ HyperSwitch 的公开接口和尺寸保持独立：标签行与独立控件共�
 | [HyperGroupedList](components/list/hyper-grouped-list.md) | components/list/HyperGroupedList.kt | 分组标题与数据行分别懒加载，调用方给稳定 key；跳过空分组，组间固定 8dp；无卡片平铺行，组件管理组内分割线 |
 | [HyperNavBar / HyperNavBarPage](components/navigation/hyper-nav-bar.md) | components/navigation/HyperNavBar.kt、HyperScrollGradient.kt、HyperNavBarScrollScope.kt | standard 的固定 layout 与 custom 插槽校验互斥；安全区位于背景内部，背景从屏幕顶部覆盖状态栏，只有操作行避让；预览注入 52dp 模拟 Insets，导航与正文共用且只计一次；库内观察主滚动状态并驱动背景，页面宿主叠放导航并传递 padding，不自行接管业务路由 |
 | [HyperFilterBar](components/navigation/hyper-filter-bar.md) | components/navigation/HyperFilterBar.kt | items / selectedIndex / onChanged 受控；横向滚动与选中项可见性由库管理，重复点击不回调，支持整栏和单项禁用 |
-| [HyperTabBar](components/navigation/hyper-tab-bar.md) | components/navigation/HyperTabBar.kt | single / multiple；floating 默认 true，false 为零默认外间距的全宽贴底平直表面，内部固定使用 HyperSafeArea(Bottom)；非悬浮动作模式以 56dp 为含安全区的整栏最小高度，图文按实际高度测量；safeArea 仅控制悬浮栏；selectedIndex=null 为无选中块、可重复点击且不响应拖动的动作模式；itemEnabled 控制单项禁用。选择模式仍按拖动预览、松手提交，保留标签测宽 |
+| [HyperTabBar](components/navigation/hyper-tab-bar.md) | components/navigation/HyperTabBar.kt、HyperTraditionalTabBar.kt | 公开入口按 floating 分派；悬浮保留 single / multiple、标签测宽、玻璃镜片与弹簧；传统 multiple 使用独立平直表面和纯图文变色，整体最小64dp容纳真实底部系统区，交互行最小44dp；safeArea 仅控制悬浮；selectedIndex=null 为可重复点击且滑动不提交的动作模式；itemEnabled 控制禁用 |
 | [HyperScaffold](components/navigation/hyper-scaffold.md) | components/navigation/HyperScaffold.kt | 使用 Compose 基础布局承载页面、上下栏和悬浮操作；正文消费实际测量净空，不依赖 Material，也不接管业务滚动或导航监听 |
 | [HyperSlideMenu](components/navigation/hyper-slide-menu.md) | components/menu/HyperSlideMenu.kt | reveal 为 Closed / Start / End，调用方响应 onRevealChange；内部持有拖动偏移，松手时速度投影与弹簧共用释放速度；操作区填满侧滑空间，危险和自定义色保留；先请求关闭再执行操作 |
 | [HyperDrawer](components/navigation/hyper-drawer.md) | components/drawer/HyperDrawer.kt | 独立模态层，open 与 onClose 受控；默认 start，RTL 换边；正文 content、内边距 contentPadding 默认零；安全区／键盘避让在背景内；标题页脚固定；懒列表设 scrollable=false；滑动超过宽度 30% 或速度达 400dp/s 请求关闭，否则 180ms 复位；遮罩、返回键与滑动分别控制 |
@@ -306,11 +306,11 @@ Defaults、Colors 和各 ItemScope 继续各司其职：Defaults 解析默认值
 
 导航滚动监听统一由 HyperNavBarPage.scrollState / HyperNavBarScrollScope 管理，Navbar 自动读取；消费页面不得重复声明导航专用 derivedStateOf、snapshotFlow 或 scrolledUnder 判断。库测量实际导航区高度，顶部净空放进滚动内容；主滚动状态保留在容器，嵌套列表不代替主状态。
 
-TabBar 多项支持 2–5 项，默认左右外边距为 12dp，组合入口间距为 8dp；镜片可见高度为按钮组内容高度减 8dp，默认 48dp、上下各 4dp，命中范围覆盖整项；栏外最多另放 1 个独立入口，与内部最多 5 项分别计数，不删除导航项。TabBar 尺寸由库按形态管理：`type = "single"` 是固定直径 48dp 的独立圆形动作入口；`type = "multiple"` 的按钮组（悬浮或贴底）默认内容高度 56dp，只有按钮组按标签字体在库内扩展高度。单独入口必须比按钮组小，禁止为“统一高度”将 single 改成 56dp，也禁止业务页面通过 size、height 或缩放实现 48dp。并排时放在共同 Row 中垂直居中，保留各自默认尺寸；悬浮多项默认顶部视觉间距 8dp、底部视觉间距 20dp。正文采用宿主实测底部净空，不按上述默认尺寸估算占位。
+悬浮 TabBar 多项支持 2–5 项，默认左右外边距为12dp，组合入口间距为8dp；镜片可见高度为按钮组内容高度减 8dp，默认 48dp、上下各 4dp，命中范围覆盖整项；栏外最多另放 1 个独立入口，与内部最多 5 项分别计数，不删除导航项。TabBar 尺寸由库按形态管理：`type = "single"` 是固定直径 48dp 的独立圆形动作入口；`type = "multiple"` 的悬浮按钮组默认内容高度56dp，按标签字体在库内扩展；传统 multiple 的独立规格见下段。单独入口必须比按钮组小，禁止为“统一高度”将 single 改成 56dp，也禁止业务页面通过 size、height 或缩放实现 48dp。并排时放在共同 Row 中垂直居中，保留各自默认尺寸；悬浮多项默认顶部视觉间距 8dp、底部视觉间距 20dp。正文采用宿主实测底部净空，不按上述默认尺寸估算占位。
 
-非悬浮 TabBar 的动作模式（floating=false、selectedIndex=null）按图文实际高度测量，56dp 为包含 HyperSafeArea 的整栏最小高度；默认零 margin 时总高取该最小值与“图文高度 + 未消费的安全区”的较大值，不另叠加固定 56dp 操作行。大字体沿用原最小高度扩展规则；命中区域只覆盖安全区上方，真实系统 Insets 与最小安全区不缩减。悬浮及选择模式仍保留原有居中布局。
+传统 TabBar 由 `HyperTraditionalTabBar.kt` 独立维护选择与动作模式，不复用悬浮组件的玻璃、镜片、高光、选中背景、弹簧、缩放或字重变化。普通图文为 secondaryText，活动项使用 color；图标22dp，标签12sp、行高1.1、Medium。交互行最小高度为 max(44dp, 22dp + 12sp×1.1 + 2dp图文间距 + 6dp顶部内边距)，整体为 max(64dp, 交互行最小高度 + 当前可见底部导航栏／缺口高度)，交互行高度为整体减去真实底部系统区。系统小白条保持正常显示；没有固定20dp回退，不在64dp之外叠加安全高度。按下及按住左右滑动只预览经过项的图文颜色，选择模式松手提交一次 onChanged，取消恢复外部 selectedIndex；动作模式可重复点击，滑动不执行动作；禁用项保持0.4透明度且不提交。
 
-按需安全区统一使用 HyperSafeArea（Top / Bottom）。根画布继续全面屏；竖屏底部取导航区／缺口与库内最小 20dp 的最大值，横屏只保留实际系统区，同侧嵌套只消费一次。输入法只扩展自身面板底部，不处理宿主 IME Insets；页面不得自行复制安全区高度。
+普通控件的按需安全区统一使用 HyperSafeArea（Top / Bottom）：竖屏底部取导航区／缺口与库内最小20dp的最大值，横屏只保留实际系统区，同侧嵌套只消费一次。传统 TabBar 按其独立整体高度规则处理真实底部系统区，不使用该最小20dp回退。根画布保持全面屏，输入法只扩展自身面板底部，不处理宿主 IME Insets；页面不得自行复制安全区高度。
 
 HyperSafeArea Preview 使用整屏手机视口，操作区直接贴屏幕顶部或底部，背景延伸至边缘；不以页面中部的小画框替代窗口。控制项位于中部，方向开关只模拟计算规则，保留手机外框和系统装饰。
 
@@ -321,4 +321,4 @@ HyperSafeArea Preview 使用整屏手机视口，操作区直接贴屏幕顶部�
 
 卡片边界：页面外边距与卡片内边距不能互相替代。HyperMenuGroup 为内容提供水平 14dp 内边距；独立 glass 列表行同样保留内部 14dp；plain 行不绘制卡片，使用父页面或父卡片已经提供的留白。
 
-TabBar 的容器模糊为 8dp、边缘/位移 24/24dp；选中镜片在按压时由 0 过渡至边缘/位移 10/14dp，并合成主题色标签。Switch 为 8→0dp 模糊、边缘/位移 5/10dp，Slider 为 8→0dp 模糊、10/14dp。Dialog 浅/深色模糊 16/8dp、边缘/位移 24/48dp。所有参数为绘制参数，不改变原有尺寸、位置、点击区和回调。
+悬浮 TabBar 的容器模糊为8dp、边缘/位移 24/24dp；选中镜片在按压时由 0 过渡至边缘/位移 10/14dp，并合成主题色标签。Switch 为 8→0dp 模糊、边缘/位移 5/10dp，Slider 为 8→0dp 模糊、10/14dp。Dialog 浅/深色模糊 16/8dp、边缘/位移 24/48dp。所有参数为绘制参数，不改变原有尺寸、位置、点击区和回调。

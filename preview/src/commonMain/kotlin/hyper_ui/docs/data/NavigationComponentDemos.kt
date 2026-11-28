@@ -209,10 +209,10 @@ internal fun navigationComponentDemos(): List<ComponentDemo> = listOf(
         content = { TrailingActionTabBarDemo() }, fullScreenPreview = true
     ),
     ComponentDemo(
-        id = "tab-bar-docked", group = GROUP_NAVIGATION, title = "HyperTabBar · 非悬浮",
-        description = "56dp 为含安全区的整栏最小高度；图文与 HyperSafeArea 按需撑高，底色延伸到底边，支持重复点击与禁用项。",
+        id = "tab-bar-docked", group = GROUP_NAVIGATION, title = "HyperTabBar · 传统导航",
+        description = "整体最小64dp包含真实手势区；点按与左右滑动只改变图文颜色，背景与尺寸保持一致。",
         code = """
-            HyperTabBar(items = actions, floating = false, selectedIndex = null,
+            HyperTabBar(items = tabs, floating = false, selectedIndex = selected,
                 itemEnabled = { it.enabled }, onChanged = onAction, itemLabel = { it.label }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     HyperIcon(it.icon, null)
@@ -221,10 +221,10 @@ internal fun navigationComponentDemos(): List<ComponentDemo> = listOf(
             }
         """.trimIndent(),
         variants = listOf(
-            DemoVariant("非悬浮动作", "floating = false / selectedIndex = null", "整体最小 56dp，图文按实际高度测量，安全区计入总高"),
-            DemoVariant("底部安全区", "HyperSafeArea(Bottom)", "竖屏至少 20dp，按真实导航区扩展；嵌套只消费一次"),
-            DemoVariant("重复动作", "selectedIndex = null", "不显示选中块，不响应拖动"),
-            DemoVariant("禁用项", "itemEnabled", "最近入口禁用，连续点击其他入口可观察计数")
+            DemoVariant("纯颜色反馈", "floating = false", "按下和按住滑动仅图标与文字变色，松手提交选择，取消恢复"),
+            DemoVariant("整体高度", "TraditionalHeight = 64dp", "真实手势区纳入整体，操作行至少44dp，不叠加固定20dp"),
+            DemoVariant("重复动作", "selectedIndex = null", "每次有效点按计数，滑动不提交动作"),
+            DemoVariant("禁用项", "itemEnabled", "开关控制最近入口，禁用项不预览或提交")
         ),
         apiDocumentPaths = listOf("navigation/hyper-tab-bar.md"),
         content = { DockedTabBarDemo() }, fullScreenPreview = true

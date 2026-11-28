@@ -1,4 +1,4 @@
-/** 文件职责：TabBar 的瞬时绘制动效；由 HyperTabBar 注入手势与受控目标，不提交选择状态。 */
+/** 悬浮 TabBar 的玻璃瞬时动效；传统导航不引用本文件。 */
 package hyper_ui
 
 import androidx.compose.animation.core.Animatable

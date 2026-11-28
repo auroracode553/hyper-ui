@@ -6,7 +6,7 @@ Dropdown、Popover、Tooltip 和居中弹窗独立读取窗口安全区，不依
 
 Dropdown 保留浮层外框 5dp 与行内水平 14dp 留白。Button、Drawer 与悬浮 TabBar 在缺少有效采样时保留主题底色；有正文模糊需求时使用 HyperBackdrop 分离背景与玻璃前景。无语义配色的 filled 与 icon 共用中性玻璃着色。
 
-[HyperButton](vitepress/docs/components/basic/hyper-button.md)、[HyperTabBar](vitepress/docs/components/navigation/hyper-tab-bar.md)、[HyperSlider](vitepress/docs/components/form/hyper-slider.md)、[HyperSwitch](vitepress/docs/components/form/hyper-switch.md) 和 [HyperDialog](vitepress/docs/components/feedback/hyper-dialog.md) 固定使用库内玻璃绘制，TabBar 点击时整栏保持原比例，保留镜片轻微放大与短回弹（横向增幅最多 8%）、拖动偏移回正，仅变换绘制层。TabBar 栏内限制 2–5 项，栏外最多另放一个独立入口；两端示例以 Kotlin 文档为基准，默认左右留白 12dp、镜片可见高 48dp；保持 48dp 单入口、56dp 按钮组、20dp 滑块和原弹窗尺寸。Compose Preview 使用 1.12.0。
+[HyperButton](vitepress/docs/components/basic/hyper-button.md)、[HyperTabBar 的悬浮形态](vitepress/docs/components/navigation/hyper-tab-bar.md)、[HyperSlider](vitepress/docs/components/form/hyper-slider.md)、[HyperSwitch](vitepress/docs/components/form/hyper-switch.md) 和 [HyperDialog](vitepress/docs/components/feedback/hyper-dialog.md) 固定使用库内玻璃绘制，悬浮 TabBar 点击时整栏保持原比例，保留镜片轻微放大与短回弹（横向增幅最多 8%）、拖动偏移回正，仅变换绘制层。悬浮 TabBar 栏内限制2–5项，栏外最多另放一个独立入口；两端示例以 Kotlin 文档为基准，悬浮默认左右留白12dp、镜片可见高 48dp；保持 48dp 单入口、56dp 按钮组、20dp 滑块和原弹窗尺寸。Compose Preview 使用 1.12.0。
 
 HyperSwitch 保留 52×32dp 轨道与 28dp 静止滑块，轨道复用 Button 的主题色/中性玻璃，滑块为轻透白色；保留参考 Toggle 的 1.5 倍弹性扩张、速度形变、Ambient 与横向拖动松手吸附。
 
@@ -54,7 +54,7 @@ Compose 与 Flutter 对应组件使用相同的业务参数名称和默认语义
 
 `HyperDatePicker.date` 对齐 `D:/my_project/flutter_project/flutter-hyper-ui/ui/lib/src/components/hyper_date_picker.dart` 的单日期模式和底部面板：30dp 圆角、16dp 内边距、42dp 日期行、36dp 选中圆、12 个月及年份跳转。公开日期类型为 Android 原生 `LocalDate`；默认范围为 1900-01-01 至 2100-12-31，临时选择在确定并关闭面板后提交。无新增依赖。完整签名、状态约定与交互示例见 [日期选择器](vitepress/docs/components/form/hyper-date-picker.md)。
 
-默认视觉与 `D:/my_project/flutter_project/flutter-hyper-ui/ui` 的同名组件对齐。普通组件固定为实色表面；Button、TabBar、Slider、Switch、Dialog 内置固定玻璃效果；已有颜色、字号、行高、圆角、间距、图标和动效按当前基线维护，不因参考差异自动重写。每类组件只保留一套默认规格：按钮高度 38dp，输入框圆角 16dp，分段 HyperTabs 高 40dp，横向分类 HyperFilterBar 最小高 32dp，TabBar 的 single 固定直径 48dp、multiple 按钮组默认高 56dp。完整规则见 [样式与功能实现基线](vitepress/docs/style-reference.md)。
+默认视觉与 `D:/my_project/flutter_project/flutter-hyper-ui/ui` 的同名组件对齐。普通组件固定为实色表面；Button、悬浮 TabBar、Slider、Switch、Dialog 内置固定玻璃效果；传统 TabBar 使用平直表面及纯图文变色交互；已有颜色、字号、行高、圆角、间距、图标和动效按当前基线维护，不因参考差异自动重写。每类组件只保留一套默认规格：按钮高度 38dp，输入框圆角 16dp，分段 HyperTabs 高 40dp，横向分类 HyperFilterBar 最小高 32dp，TabBar 的 single 固定直径48dp、悬浮 multiple 默认内容高56dp、传统 multiple 整体最小64dp（含真实底部系统区）。完整规则见 [样式与功能实现基线](vitepress/docs/style-reference.md)。
 
 `HyperDropdown` 使用 options/value/onChanged 管理选择；width 省略时按文案自动取 160–240dp，菜单匹配字段宽度。`HyperPopover` 的 visible / onClose 由调用方控制，child 提供锚点并自行触发；默认宽 180dp，width 可显式指定，maxWidth 只限制上限。`HyperTabBar.type` 为 single/multiple，itemEnabled 控制单项禁用；`HyperCheckbox.value` 为可空三态值。更新弹窗通过 status、展示数据与操作回调接入业务服务。
 
@@ -329,9 +329,9 @@ HyperTextField(
 )
 ```
 
-HyperTabBar 默认保留悬浮样式；`floating = false` 使用库内全宽非悬浮底栏，内部由 `HyperSafeArea(Bottom)` 保护操作内容，竖屏采用真实导航区与最小 20dp 的最大值，底色延伸到底边。同侧嵌套只消费一次；`safeArea` 仅控制悬浮栏，不关闭非悬浮栏的保护。正文视口仍全屏，末尾净空只使用宿主实测遮挡量。浏览器类动作入口传 `selectedIndex = null`，允许重复点击并禁用横向拖动，通过 `itemEnabled` 控制各项可用性；参见 [TabBar API](vitepress/docs/components/navigation/hyper-tab-bar.md)。页面布局由 [HyperScaffold](vitepress/docs/components/navigation/hyper-scaffold.md) 统一承载，不需要 Material 页面宿主。
+HyperTabBar 默认使用悬浮形态；`floating = false` 由公开入口 `components/navigation/HyperTabBar.kt` 分派至独立的 `components/navigation/HyperTraditionalTabBar.kt`。传统模式使用全宽平直表面，只有图标和文字颜色表达选中、按住及左右滑动预览，不使用玻璃镜片、背景选中块、缩放或字重变化。`safeArea` 仅控制悬浮栏；传统模式在整体高度内部安排真实可见底部系统区，系统手势条正常显示。正文视口保持全屏，滚动末尾只使用宿主实测遮挡量。`selectedIndex = null` 为可重复点击的动作模式，滑动不执行动作；`itemEnabled` 控制各项可用性。参见 [TabBar API](vitepress/docs/components/navigation/hyper-tab-bar.md)；页面宿主使用 [HyperScaffold](vitepress/docs/components/navigation/hyper-scaffold.md)，不依赖 Material。
 
-非悬浮动作模式（floating = false、selectedIndex = null）以 56dp 为包含安全区的整栏最小高度，图文按实际高度测量；总高取该最小值与“图文高度 + 安全区”的较大值，不另叠加 56dp 操作行。可点击区只覆盖安全区上方，系统手势区不接收菜单点击。
+传统模式的 `HyperTabBarDefaults.TraditionalHeight` 为64dp整体最小高度，选择与动作模式共用同一规格。交互行最小高度为 max(44dp, 22dp图标 + 12sp标签行高×1.1 + 2dp图文间距 + 6dp顶部内边距)，整体高度为 max(64dp, 交互行最小高度 + 真实可见底部导航栏／缺口高度)，交互行占整体减去真实底部系统区后的高度；不使用固定20dp回退，不额外追加56dp内容行。普通图文使用 secondaryText，活动项使用 color，标签保持 Medium 字重；选择模式松手提交一次，取消恢复外部选中值。
 
 ## 文档与交互预览架构
 
@@ -463,9 +463,9 @@ Android 库与 Desktop Preview 在各自的 `build.gradle.kts` 中设置 `-Xback
 
 全面屏顶部布局：HyperNavBar 自动保护顶部操作区，自定义固定顶栏使用 Compose 窗口布局；HyperNavBarPage 的正文净空必须放进滚动内容。
 
-TabBar 尺寸由库按形态管理：single 独立入口固定直径 48dp，multiple 悬浮 / 贴底按钮组默认高 56dp，仅按钮组按标签字体在库内扩展。并排时在共同 Row 中垂直居中，禁止为等高将 single 改为 56dp，也不在业务层覆写尺寸或缩放。悬浮多项默认顶部视觉间距 8dp、底部视觉间距 20dp；正文采用宿主实测底部净空。
+TabBar 尺寸由库按形态管理：single 独立入口固定直径 48dp，悬浮 multiple 默认内容高56dp，传统 multiple 整体最小64dp并在内部安排真实底部系统区；两者随标签字体按所属规则扩展。并排时在共同 Row 中垂直居中，禁止为等高将 single 改为 56dp，也不在业务层覆写尺寸或缩放。悬浮多项默认顶部视觉间距 8dp、底部视觉间距 20dp；正文采用宿主实测底部净空。
 
-按需安全区统一使用 HyperSafeArea（Top / Bottom）。根画布继续全面屏；竖屏底部取导航区／缺口与库内最小 20dp 的最大值，横屏只保留实际系统区，同侧嵌套只消费一次。输入法只扩展自身面板底部，不处理宿主 IME Insets；页面不得自行复制安全区高度。
+普通控件的按需安全区统一使用 HyperSafeArea（Top / Bottom）：竖屏底部取导航区／缺口与库内最小20dp的最大值，横屏只保留实际系统区，同侧嵌套只消费一次。传统 TabBar 按其独立整体高度规则处理真实底部系统区，不使用该最小20dp回退。根画布保持全面屏，输入法只扩展自身面板底部，不处理宿主 IME Insets；页面不得自行复制安全区高度。
 
 HyperSafeArea 文档示例直接在预览手机的屏幕顶部／底部展示操作区，可切换位置、系统区、嵌套与方向计算规则；手机外框保持不变。
 
